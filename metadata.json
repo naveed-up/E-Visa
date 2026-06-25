@@ -1,0 +1,6 @@
+{
+  "name": "E-Visa Platform",
+  "description": "A modern, professional full-stack E-Visa Service Platform supporting application tracking, admin reviews, secure document management, and an AI visa assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
