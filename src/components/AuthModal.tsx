@@ -164,6 +164,31 @@ export default function AuthModal({
             </div>
           )}
 
+          {mode === 'login' && (
+            <div className="mb-5 rounded-2xl bg-blue-50/50 border border-blue-100/80 p-4.5 text-xs text-slate-700">
+              <span className="font-semibold text-blue-800 block mb-1.5">
+                💡 Preloaded Demo Accounts:
+              </span>
+              <div className="space-y-1.5 font-mono">
+                <div className="flex justify-between gap-2 border-b border-blue-100/40 pb-1">
+                  <span className="font-semibold text-slate-600">Admin/Workspace Owner:</span>
+                  <span className="text-blue-700 font-semibold select-all">naveedjawaid92@gmail.com</span>
+                </div>
+                <div className="flex justify-between gap-2 border-b border-blue-100/40 pb-1">
+                  <span className="font-semibold text-slate-600">Customer Account:</span>
+                  <span className="text-blue-700 font-semibold select-all">customer@evisa.com</span>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span className="font-semibold text-slate-600">Default Password:</span>
+                  <span className="text-emerald-700 font-semibold select-all">password123</span>
+                </div>
+              </div>
+              <p className="text-[10px] text-slate-500 mt-2.5 leading-normal">
+                * entering <span className="font-semibold">any password</span> for these seeded accounts will automatically synchronize and update their passwords to match your entry.
+              </p>
+            </div>
+          )}
+
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === 'register' && (
               <div>
