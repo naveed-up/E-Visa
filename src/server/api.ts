@@ -704,6 +704,77 @@ router.post('/notifications/read-all', authenticate, (req: AuthRequest, res: Res
 
 // --- BASIC AI CHATBOT (GEMINI INTERACTION) ---
 
+// Helper to sanitize history for Gemini
+function sanitizeHistory(history: any[], newMessage: string): any[] {
+  let formatted: any[] = [];
+  
+  if (Array.isArray(history)) {
+    formatted = history.map(item => {
+      let role = 'user';
+      if (item.role === 'model' || item.role === 'assistant') {
+        role = 'model';
+      }
+      return {
+        role,
+        parts: Array.isArray(item.parts) ? item.parts : [{ text: String(item.text || '') }]
+      };
+    });
+  }
+
+  // Remove any leading 'model' messages to ensure history starts with 'user'
+  while (formatted.length > 0 && formatted[0].role === 'model') {
+    formatted.shift();
+  }
+
+  // Ensure strict alternation
+  const balanced: any[] = [];
+  for (const item of formatted) {
+    if (balanced.length === 0) {
+      balanced.push(item);
+    } else {
+      const lastItem = balanced[balanced.length - 1];
+      if (lastItem.role === item.role) {
+        lastItem.parts[0].text += '\n' + item.parts[0].text;
+      } else {
+        balanced.push(item);
+      }
+    }
+  }
+
+  // Append new user message
+  if (balanced.length > 0 && balanced[balanced.length - 1].role === 'user') {
+    balanced[balanced.length - 1].parts[0].text += '\n' + newMessage;
+  } else {
+    balanced.push({ role: 'user', parts: [{ text: newMessage }] });
+  }
+
+  return balanced;
+}
+
+// Helper for simulated fallback response
+function getFallbackReply(message: string): string {
+  let reply = "I'm here to help with your E-Visa application. For detailed questions about Japan, Australia, France, Vietnam, or the UAE, I can guide you on requirements, pricing, or duration. How can I assist you today?";
+
+  const lowercaseMsg = message.toLowerCase();
+  if (lowercaseMsg.includes('japan')) {
+    reply = "For Japan, we offer the **eVisa Tourist (Single Entry)** for $30 (5 business days, 90 days stay) and the **Business eVisa** for $45 (3 business days, 90 days stay). Both require a passport valid for 6 months and travel proofs. Would you like to start an application?";
+  } else if (lowercaseMsg.includes('australia')) {
+    reply = "For Australia, we process the **ETA Tourist Visa (Subclass 601)** for a $20 service fee. It is processed in under 24 hours, offers multiple entries for 12 months, and allows up to 3 months of stay per visit. Very easy and fully digital!";
+  } else if (lowercaseMsg.includes('france') || lowercaseMsg.includes('schengen')) {
+    reply = "For France, we offer the **Short-Stay Schengen Visa** for $85. Processing takes 10-15 business days. This requires biometric passport photos, a travel itinerary, and a minimum €30,000 travel medical insurance coverage. Let us know if you want us to audit your documents first!";
+  } else if (lowercaseMsg.includes('vietnam')) {
+    reply = "Vietnam Tourist eVisas are available for $25 with 3 business days processing time. Allows single entry stays up to 30 days. You will need to upload a straight-face passport photo and passport data page scan.";
+  } else if (lowercaseMsg.includes('uae') || lowercaseMsg.includes('dubai')) {
+    reply = "For the United Arab Emirates (Dubai, Abu Dhabi, etc.), we process Tourist eVisas for $90. It is fully completed in 48 hours and allows single-entry stays up to 30 days. Requires a passport scan, colored photos, and hotel bookings.";
+  } else if (lowercaseMsg.includes('status') || lowercaseMsg.includes('my application')) {
+    reply = "You can track your application directly from your **Customer Dashboard**. Once submitted, visas progress from 'Submitted' -> 'Under Review' -> 'Processing' -> 'Approved/Rejected'. Let me know if you need help finding your ID!";
+  } else if (lowercaseMsg.includes('contact') || lowercaseMsg.includes('support') || lowercaseMsg.includes('help')) {
+    reply = "You can reach our human support team at any time by visiting the **Contact Support** section on our Home Page, or emailing us at support@evisa-platform.com. We answer all inquiries within 2 hours!";
+  }
+
+  return reply;
+}
+
 router.post('/ai/chat', async (req: Request, res: Response) => {
   const { message, history } = req.body;
 
@@ -711,7 +782,6 @@ router.post('/ai/chat', async (req: Request, res: Response) => {
     return res.status(400).json({ error: 'Message is required' });
   }
 
-  // System instructions for the visa assistant
   const systemInstruction = `
 You are the official E-Visa Platform AI Assistant. Your mission is to assist prospective travelers, current visa applicants, and site visitors with their visa and entry queries.
 
@@ -735,10 +805,9 @@ When answering, always:
 - If they require technical application changes or have severe issues, advise them to use the "Contact Support" options on our Landing page or open a ticket.
 `;
 
-  // If Gemini API is available, query real AI
   if (ai) {
     try {
-      const contents = history ? [...history, { role: 'user', parts: [{ text: message }] }] : message;
+      const contents = sanitizeHistory(history, message);
 
       const response = await ai.models.generateContent({
         model: 'gemini-3.5-flash',
@@ -749,36 +818,19 @@ When answering, always:
         },
       });
 
-      return res.json({ response: response.text });
+      if (response && response.text) {
+        return res.json({ response: response.text });
+      }
+      throw new Error('Empty response from Gemini API');
     } catch (err: any) {
       console.error('Gemini call failed, falling back to simulated chat response:', err);
-      // Fallback
     }
   }
 
-  // Simulation fallback in case of missing or expired API key
-  setTimeout(() => {
-    let reply = "I'm here to help with your E-Visa application. For detailed questions about Japan, Australia, France, Vietnam, or the UAE, I can guide you on requirements, pricing, or duration. How can I assist you today?";
-
-    const lowercaseMsg = message.toLowerCase();
-    if (lowercaseMsg.includes('japan')) {
-      reply = "For Japan, we offer the **eVisa Tourist (Single Entry)** for $30 (5 business days, 90 days stay) and the **Business eVisa** for $45 (3 business days, 90 days stay). Both require a passport valid for 6 months and travel proofs. Would you like to start an application?";
-    } else if (lowercaseMsg.includes('australia')) {
-      reply = "For Australia, we process the **ETA Tourist Visa (Subclass 601)** for a $20 service fee. It is processed in under 24 hours, offers multiple entries for 12 months, and allows up to 3 months of stay per visit. Very easy and fully digital!";
-    } else if (lowercaseMsg.includes('france') || lowercaseMsg.includes('schengen')) {
-      reply = "For France, we offer the **Short-Stay Schengen Visa** for $85. Processing takes 10-15 business days. This requires biometric passport photos, a travel itinerary, and a minimum €30,000 travel medical insurance coverage. Let us know if you want us to audit your documents first!";
-    } else if (lowercaseMsg.includes('vietnam')) {
-      reply = "Vietnam Tourist eVisas are available for $25 with 3 business days processing time. Allows single entry stays up to 30 days. You will need to upload a straight-face passport photo and passport data page scan.";
-    } else if (lowercaseMsg.includes('uae') || lowercaseMsg.includes('dubai')) {
-      reply = "For the United Arab Emirates (Dubai, Abu Dhabi, etc.), we process Tourist eVisas for $90. It is fully completed in 48 hours and allows single-entry stays up to 30 days. Requires a passport scan, colored photos, and hotel bookings.";
-    } else if (lowercaseMsg.includes('status') || lowercaseMsg.includes('my application')) {
-      reply = "You can track your application directly from your **Customer Dashboard**. Once submitted, visas progress from 'Submitted' -> 'Under Review' -> 'Processing' -> 'Approved/Rejected'. Let me know if you need help finding your ID!";
-    } else if (lowercaseMsg.includes('contact') || lowercaseMsg.includes('support') || lowercaseMsg.includes('help')) {
-      reply = "You can reach our human support team at any time by visiting the **Contact Support** section on our Home Page, or emailing us at support@evisa-platform.com. We answer all inquiries within 2 hours!";
-    }
-
-    res.json({ response: reply });
-  }, 400);
+  // Safe fallback response without race condition
+  const reply = getFallbackReply(message);
+  await new Promise(resolve => setTimeout(resolve, 300));
+  return res.json({ response: reply });
 });
 
 export default router;

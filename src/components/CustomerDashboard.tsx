@@ -340,9 +340,29 @@ export default function CustomerDashboard({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row">
-      {/* Sidebar navigation */}
-      <aside className="w-full md:w-64 bg-slate-900 text-white shrink-0 flex flex-col border-r border-slate-800">
+    <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row pb-20 md:pb-0">
+      {/* Mobile Top Header */}
+      <header className="md:hidden sticky top-0 z-40 flex items-center justify-between bg-slate-900 text-white px-4 py-3 border-b border-slate-800">
+        <div className="flex items-center gap-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white shadow-md shadow-blue-500/10">
+            <Globe className="h-4.5 w-4.5" />
+          </div>
+          <div>
+            <span className="font-display text-xs font-bold tracking-wide block leading-none">E-Visa Portal</span>
+            <span className="text-[9px] text-slate-400 font-semibold tracking-wider uppercase mt-1 block">Customer</span>
+          </div>
+        </div>
+        <button
+          onClick={onLogout}
+          className="rounded-lg p-1.5 hover:bg-slate-800/60 text-slate-400 hover:text-white transition-colors"
+          title="Sign Out"
+        >
+          <LogOut className="h-4 w-4" />
+        </button>
+      </header>
+
+      {/* Desktop Sidebar navigation */}
+      <aside className="hidden md:flex w-full md:w-64 bg-slate-900 text-white shrink-0 flex-col border-r border-slate-800">
         <div className="p-6 border-b border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white shadow-md shadow-blue-500/10">
@@ -419,8 +439,48 @@ export default function CustomerDashboard({
         </div>
       </aside>
 
+      {/* Mobile Bottom Tab Bar */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-slate-900/95 backdrop-blur-md border-t border-slate-800/80 flex items-center justify-around py-1.5 px-2 text-white shadow-[0_-4px_16px_rgba(0,0,0,0.2)] pb-safe">
+        <button
+          onClick={() => setActiveTab('dashboard')}
+          className={`flex flex-col items-center gap-1 py-1 px-3 rounded-lg text-[10px] font-medium transition-colors ${
+            activeTab === 'dashboard' ? 'text-blue-500 font-semibold' : 'text-slate-400'
+          }`}
+        >
+          <Compass className="h-5 w-5" />
+          <span>Home</span>
+        </button>
+        <button
+          onClick={() => setActiveTab('documents')}
+          className={`flex flex-col items-center gap-1 py-1 px-3 rounded-lg text-[10px] font-medium transition-colors ${
+            activeTab === 'documents' ? 'text-blue-500 font-semibold' : 'text-slate-400'
+          }`}
+        >
+          <FileText className="h-5 w-5" />
+          <span>Documents</span>
+        </button>
+        <button
+          onClick={() => setActiveTab('payments')}
+          className={`flex flex-col items-center gap-1 py-1 px-3 rounded-lg text-[10px] font-medium transition-colors ${
+            activeTab === 'payments' ? 'text-blue-500 font-semibold' : 'text-slate-400'
+          }`}
+        >
+          <CreditCard className="h-5 w-5" />
+          <span>Receipts</span>
+        </button>
+        <button
+          onClick={() => setActiveTab('profile')}
+          className={`flex flex-col items-center gap-1 py-1 px-3 rounded-lg text-[10px] font-medium transition-colors ${
+            activeTab === 'profile' ? 'text-blue-500 font-semibold' : 'text-slate-400'
+          }`}
+        >
+          <User className="h-5 w-5" />
+          <span>Profile</span>
+        </button>
+      </nav>
+
       {/* Main Content Pane */}
-      <main className="flex-1 overflow-y-auto p-8 md:p-12">
+      <main className="flex-1 overflow-y-auto p-4 sm:p-8 md:p-12 pb-24 md:pb-12">
         <AnimatePresence mode="wait">
           {/* Dashboard / Overview Tab */}
           {activeTab === 'dashboard' && (

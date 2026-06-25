@@ -309,9 +309,29 @@ export default function AdminDashboard({
   const COLORS = ['#2563eb', '#4f46e5', '#6366f1', '#818cf8', '#a5b4fc'];
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row">
-      {/* Sidebar navigation */}
-      <aside className="w-full md:w-64 bg-slate-900 text-white shrink-0 flex flex-col border-r border-slate-800">
+    <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row pb-20 md:pb-0">
+      {/* Mobile Top Header */}
+      <header className="md:hidden sticky top-0 z-40 flex items-center justify-between bg-slate-900 text-white px-4 py-3 border-b border-slate-800">
+        <div className="flex items-center gap-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-md shadow-indigo-500/10">
+            <ShieldAlert className="h-4.5 w-4.5" />
+          </div>
+          <div>
+            <span className="font-display text-xs font-bold tracking-wide block leading-none">Admin Portal</span>
+            <span className="text-[9px] text-indigo-400 font-semibold tracking-wider uppercase mt-1 block animate-pulse">Live Dashboard</span>
+          </div>
+        </div>
+        <button
+          onClick={onLogout}
+          className="rounded-lg p-1.5 hover:bg-slate-800/60 text-slate-400 hover:text-white transition-colors"
+          title="Sign Out"
+        >
+          <LogOut className="h-4 w-4" />
+        </button>
+      </header>
+
+      {/* Desktop Sidebar navigation */}
+      <aside className="hidden md:flex w-full md:w-64 bg-slate-900 text-white shrink-0 flex-col border-r border-slate-800">
         <div className="p-6 border-b border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-md shadow-indigo-500/10">
@@ -346,7 +366,7 @@ export default function AdminDashboard({
             }`}
           >
             <TrendingUp className="h-4 w-4" />
-            <span>Operational Stats</span>
+            <span>Stats</span>
           </button>
           <button
             onClick={() => setActiveTab('applications')}
@@ -355,7 +375,7 @@ export default function AdminDashboard({
             }`}
           >
             <FileText className="h-4 w-4" />
-            <span>Application Reviews</span>
+            <span>Reviews</span>
           </button>
           <button
             onClick={() => setActiveTab('categories')}
@@ -364,7 +384,7 @@ export default function AdminDashboard({
             }`}
           >
             <Layers className="h-4 w-4" />
-            <span>Manage Pricing & Corridors</span>
+            <span>Pricing & Corridors</span>
           </button>
           <button
             onClick={() => setActiveTab('customers')}
@@ -373,7 +393,7 @@ export default function AdminDashboard({
             }`}
           >
             <Users className="h-4 w-4" />
-            <span>Platform Customers</span>
+            <span>Customers</span>
           </button>
           <button
             onClick={() => setActiveTab('audits')}
@@ -382,7 +402,7 @@ export default function AdminDashboard({
             }`}
           >
             <Activity className="h-4 w-4" />
-            <span>Audit Trail & Security Logs</span>
+            <span>Audit Logs</span>
           </button>
         </nav>
 
@@ -397,8 +417,57 @@ export default function AdminDashboard({
         </div>
       </aside>
 
+      {/* Mobile Bottom Tab Bar */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-slate-900/95 backdrop-blur-md border-t border-slate-800/80 flex items-center justify-around py-1.5 px-1.5 text-white shadow-[0_-4px_16px_rgba(0,0,0,0.2)] pb-safe">
+        <button
+          onClick={() => setActiveTab('overview')}
+          className={`flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-[9px] font-medium transition-colors ${
+            activeTab === 'overview' ? 'text-indigo-500 font-semibold' : 'text-slate-400'
+          }`}
+        >
+          <TrendingUp className="h-5 w-5" />
+          <span>Stats</span>
+        </button>
+        <button
+          onClick={() => setActiveTab('applications')}
+          className={`flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-[9px] font-medium transition-colors ${
+            activeTab === 'applications' ? 'text-indigo-500 font-semibold' : 'text-slate-400'
+          }`}
+        >
+          <FileText className="h-5 w-5" />
+          <span>Reviews</span>
+        </button>
+        <button
+          onClick={() => setActiveTab('categories')}
+          className={`flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-[9px] font-medium transition-colors ${
+            activeTab === 'categories' ? 'text-indigo-500 font-semibold' : 'text-slate-400'
+          }`}
+        >
+          <Layers className="h-5 w-5" />
+          <span>Pricing</span>
+        </button>
+        <button
+          onClick={() => setActiveTab('customers')}
+          className={`flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-[9px] font-medium transition-colors ${
+            activeTab === 'customers' ? 'text-indigo-500 font-semibold' : 'text-slate-400'
+          }`}
+        >
+          <Users className="h-5 w-5" />
+          <span>Users</span>
+        </button>
+        <button
+          onClick={() => setActiveTab('audits')}
+          className={`flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-[9px] font-medium transition-colors ${
+            activeTab === 'audits' ? 'text-indigo-500 font-semibold' : 'text-slate-400'
+          }`}
+        >
+          <Activity className="h-5 w-5" />
+          <span>Audits</span>
+        </button>
+      </nav>
+
       {/* Main Panel Content */}
-      <main className="flex-1 overflow-y-auto p-8 md:p-12">
+      <main className="flex-1 overflow-y-auto p-4 sm:p-8 md:p-12 pb-24 md:pb-12">
         <AnimatePresence mode="wait">
           {/* Overview Tab */}
           {activeTab === 'overview' && stats && (
@@ -641,17 +710,17 @@ export default function AdminDashboard({
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="space-y-8"
+              className="space-y-6 md:space-y-8"
             >
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
-                  <h1 className="font-display text-3xl font-bold text-slate-800">Visa Pricing & Countries</h1>
+                  <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-800">Visa Pricing & Countries</h1>
                   <p className="text-slate-500 text-xs mt-1">Configure entry fee pricing, add destination countries, or add visa corridors.</p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2 w-full md:w-auto">
                   <button
                     onClick={() => setShowAddCountry(true)}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 active:scale-98 transition-all"
+                    className="flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 active:scale-98 transition-all"
                   >
                     <Plus className="h-4 w-4" />
                     <span>Add Country</span>
@@ -665,7 +734,7 @@ export default function AdminDashboard({
                       setVisaCountryId(countries[0].id);
                       setShowAddVisa(true);
                     }}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-xs font-semibold text-white shadow-md active:scale-98 transition-all"
+                    className="flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-xs font-semibold text-white shadow-md active:scale-98 transition-all"
                   >
                     <Plus className="h-4 w-4" />
                     <span>Create Visa Type</span>
@@ -674,33 +743,33 @@ export default function AdminDashboard({
               </div>
 
               {/* Main Pricing management list */}
-              <div className="grid lg:grid-cols-3 gap-8">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
                 {/* Pricing modifying form & Active categories list */}
-                <div className="lg:col-span-2 space-y-6">
-                  <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+                <div className={`${pricingVisaId ? 'lg:col-span-2' : 'lg:col-span-3'} space-y-6`}>
+                  <div className="rounded-2xl border border-slate-100 bg-white p-4 sm:p-6 shadow-sm">
                     <h3 className="font-display text-base font-bold text-slate-800 mb-4">Pricing Control Sheet</h3>
                     <div className="divide-y divide-slate-100 text-xs text-slate-600">
                       {visaTypes.map((visa) => {
                         const country = countries.find((c) => c.id === visa.countryId);
                         return (
-                          <div key={visa.id} className="py-4 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
-                            <div>
-                              <div className="flex items-center gap-2">
-                                <span className="font-semibold text-slate-800">{visa.name}</span>
-                                <span className="text-slate-300">•</span>
-                                <span className="text-slate-500 font-medium">{country?.name || 'Unknown Country'}</span>
+                          <div key={visa.id} className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                                <span className="font-semibold text-slate-850 text-sm">{visa.name}</span>
+                                <span className="text-slate-300 hidden sm:inline">•</span>
+                                <span className="inline-flex items-center rounded bg-slate-50 border border-slate-200/60 px-2 py-0.5 text-[10px] font-medium text-slate-600 sm:bg-transparent sm:border-0 sm:p-0 sm:text-slate-500">{country?.name || 'Unknown Country'}</span>
                               </div>
-                              <p className="text-slate-400 mt-0.5 text-[11px] truncate max-w-sm md:max-w-lg">{visa.description}</p>
+                              <p className="text-slate-400 mt-1 text-[11px] leading-relaxed break-words sm:truncate max-w-none sm:max-w-md md:max-w-lg">{visa.description}</p>
                             </div>
 
-                            <div className="flex items-center gap-4 shrink-0">
-                              <span className="font-bold text-slate-900 text-sm">${visa.price} USD</span>
+                            <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 border-t border-slate-100/50 sm:border-0 pt-2.5 sm:pt-0 w-full sm:w-auto">
+                              <span className="font-bold text-slate-900 text-sm font-mono">${visa.price} USD</span>
                               <button
                                 onClick={() => {
                                   setPricingVisaId(visa.id);
                                   setNewPrice(visa.price.toString());
                                 }}
-                                className="rounded-lg p-1.5 hover:bg-slate-50 text-slate-400 hover:text-indigo-600 transition-colors"
+                                className="rounded-lg p-1.5 bg-slate-50 hover:bg-indigo-50 border border-slate-200/50 sm:border-0 text-slate-400 hover:text-indigo-600 transition-colors sm:bg-transparent"
                                 title="Adjust Pricing"
                               >
                                 <Sliders className="h-4 w-4" />
@@ -716,7 +785,7 @@ export default function AdminDashboard({
                 {/* Pricing side portal */}
                 {pricingVisaId && (
                   <div className="space-y-6">
-                    <form onSubmit={handleUpdatePricing} className="rounded-2xl border border-indigo-100 bg-indigo-50/20 p-6 shadow-sm space-y-4 animate-fade-in">
+                    <form onSubmit={handleUpdatePricing} className="rounded-2xl border border-indigo-100 bg-indigo-50/20 p-4 sm:p-6 shadow-sm space-y-4 animate-fade-in">
                       <h4 className="font-display text-sm font-bold text-indigo-900">Modify Corridor Pricing</h4>
                       <div>
                         <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Visa ID (Selected)</label>
@@ -762,37 +831,39 @@ export default function AdminDashboard({
               className="space-y-6"
             >
               <div>
-                <h1 className="font-display text-3xl font-bold text-slate-800">Platform Users</h1>
+                <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-800">Platform Users</h1>
                 <p className="text-slate-500 text-xs mt-1">Review accounts registered on E-Visa Platform.</p>
               </div>
 
               <div className="rounded-2xl border border-slate-100 bg-white shadow-sm overflow-hidden">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="bg-slate-50/50 border-b border-slate-100 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
-                      <th className="p-4 pl-6">Customer Info</th>
-                      <th className="p-4">Email Address</th>
-                      <th className="p-4">User ID</th>
-                      <th className="p-4">Registered Date</th>
-                      <th className="p-4 pr-6 text-right">Access Role</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 text-xs text-slate-600">
-                    {customers.map((c) => (
-                      <tr key={c.id} className="hover:bg-slate-50/20">
-                        <td className="p-4 pl-6 font-semibold text-slate-850">{c.name}</td>
-                        <td className="p-4">{c.email}</td>
-                        <td className="p-4 font-mono text-slate-400">{c.id}</td>
-                        <td className="p-4">{new Date(c.createdAt).toLocaleDateString()}</td>
-                        <td className="p-4 pr-6 text-right font-semibold uppercase tracking-wider text-[10px]">
-                          <span className={`px-2 py-0.5 rounded-full border ${c.role === 'admin' ? 'bg-indigo-50 border-indigo-100 text-indigo-700 font-bold' : 'bg-slate-50 border-slate-100 text-slate-500'}`}>
-                            {c.role}
-                          </span>
-                        </td>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse min-w-[700px]">
+                    <thead>
+                      <tr className="bg-slate-50/50 border-b border-slate-100 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+                        <th className="p-4 pl-6">Customer Info</th>
+                        <th className="p-4">Email Address</th>
+                        <th className="p-4">User ID</th>
+                        <th className="p-4">Registered Date</th>
+                        <th className="p-4 pr-6 text-right">Access Role</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 text-xs text-slate-600">
+                      {customers.map((c) => (
+                        <tr key={c.id} className="hover:bg-slate-50/20">
+                          <td className="p-4 pl-6 font-semibold text-slate-850">{c.name}</td>
+                          <td className="p-4">{c.email}</td>
+                          <td className="p-4 font-mono text-slate-400">{c.id}</td>
+                          <td className="p-4">{new Date(c.createdAt).toLocaleDateString()}</td>
+                          <td className="p-4 pr-6 text-right font-semibold uppercase tracking-wider text-[10px]">
+                            <span className={`px-2 py-0.5 rounded-full border ${c.role === 'admin' ? 'bg-indigo-50 border-indigo-100 text-indigo-700 font-bold' : 'bg-slate-50 border-slate-100 text-slate-500'}`}>
+                              {c.role}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </motion.div>
           )}
@@ -807,35 +878,37 @@ export default function AdminDashboard({
               className="space-y-6"
             >
               <div>
-                <h1 className="font-display text-3xl font-bold text-slate-800">Platform Activity Audit Log</h1>
+                <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-800">Platform Activity Audit Log</h1>
                 <p className="text-slate-500 text-xs mt-1">Immutable record of logins, registration, document uploads, and payment transactions.</p>
               </div>
 
               <div className="rounded-2xl border border-slate-100 bg-white shadow-sm overflow-hidden">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="bg-slate-50/50 border-b border-slate-100 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
-                      <th className="p-4 pl-6">Logged Event</th>
-                      <th className="p-4">Executed By (Email)</th>
-                      <th className="p-4">Details Summary</th>
-                      <th className="p-4 pr-6 text-right">Timestamp</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 text-xs text-slate-600">
-                    {auditLogs.map((log) => (
-                      <tr key={log.id} className="hover:bg-slate-50/20">
-                        <td className="p-4 pl-6 font-semibold text-slate-800">
-                          <span className="rounded bg-slate-100 border px-1.5 py-0.5 font-mono text-[10px] text-slate-600 uppercase">
-                            {log.action}
-                          </span>
-                        </td>
-                        <td className="p-4 font-mono text-slate-500">{log.userEmail}</td>
-                        <td className="p-4 text-slate-500 max-w-sm truncate" title={log.details}>{log.details}</td>
-                        <td className="p-4 pr-6 text-right text-slate-400 font-mono text-[11px]">{new Date(log.createdAt).toLocaleString()}</td>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse min-w-[700px]">
+                    <thead>
+                      <tr className="bg-slate-50/50 border-b border-slate-100 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+                        <th className="p-4 pl-6">Logged Event</th>
+                        <th className="p-4">Executed By (Email)</th>
+                        <th className="p-4">Details Summary</th>
+                        <th className="p-4 pr-6 text-right">Timestamp</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 text-xs text-slate-600">
+                      {auditLogs.map((log) => (
+                        <tr key={log.id} className="hover:bg-slate-50/20">
+                          <td className="p-4 pl-6 font-semibold text-slate-800">
+                            <span className="rounded bg-slate-100 border px-1.5 py-0.5 font-mono text-[10px] text-slate-600 uppercase">
+                              {log.action}
+                            </span>
+                          </td>
+                          <td className="p-4 font-mono text-slate-500">{log.userEmail}</td>
+                          <td className="p-4 text-slate-500 max-w-sm truncate" title={log.details}>{log.details}</td>
+                          <td className="p-4 pr-6 text-right text-slate-400 font-mono text-[11px]">{new Date(log.createdAt).toLocaleString()}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </motion.div>
           )}

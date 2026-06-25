@@ -90,7 +90,7 @@ export default function AIAssistant() {
       {/* Floating Toggle Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-xl shadow-blue-500/30 hover:bg-blue-700 active:scale-95 transition-all"
+        className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-xl shadow-blue-500/30 hover:bg-blue-700 active:scale-95 transition-all"
         title="Visa AI Assistant"
       >
         {isOpen ? <X className="h-6 w-6" /> : <MessageSquare className="h-6 w-6" />}
@@ -103,7 +103,7 @@ export default function AIAssistant() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ duration: 0.25, ease: 'easeOut' }}
-            className="fixed bottom-24 right-6 z-40 flex h-[500px] w-96 flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-2xl"
+            className="fixed bottom-36 md:bottom-24 right-4 md:right-6 z-40 flex h-[480px] sm:h-[500px] w-[calc(100vw-2rem)] sm:w-96 flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-2xl"
           >
             {/* Header */}
             <div className="flex items-center justify-between bg-slate-900 px-5 py-4 text-white">
